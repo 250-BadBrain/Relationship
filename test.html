@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>关系计算器 — 测试页</title>
+  <link rel="stylesheet" href="./public/styles.css" />
+  <style>
+    body { padding: 20px; font-family: "Noto Sans SC", sans-serif; background: #f6f1e7; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    .test-console { background: #1a1a1a; color: #e0e0e0; padding: 16px; border-radius: 10px; font-family: monospace; font-size: 13px; white-space: pre-wrap; max-height: 80vh; overflow: auto; margin-top: 16px; }
+    .btn { border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; margin: 4px; }
+    .btn-primary { background: #f38a2f; color: #fff; }
+    .btn-accent { background: #2f4f5a; color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.52); border: 1px solid rgba(86,59,35,0.3); }
+    .summary { margin-top: 12px; font-weight: 600; }
+    .summary.pass { color: #2e7d32; }
+    .summary.fail { color: #c62828; }
+  </style>
+</head>
+<body>
+  <h1>🧪 关系计算器 — 测试控制台</h1>
+  <p>点击按钮运行测试，结果输出在下方控制台。</p>
+
+  <div>
+    <button class="btn btn-primary" onclick="runTests()">运行标准测试 (81 条)</button>
+    <button class="btn btn-accent" onclick="runExtreme()">极端测试</button>
+    <button class="btn btn-accent" onclick="runReverse()">反向称呼测试</button>
+    <button class="btn btn-accent" onclick="runFallback()">Fallback 测试</button>
+    <button class="btn btn-ghost" onclick="runLoop()">死循环检测</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('output').textContent = ''">清空</button>
+  </div>
+
+  <div class="test-console" id="output">等待运行测试…</div>
+
+  <script type="module">
+    import runTests from "./tests/tests.js"
+
+    window.runTests = () => {
+      const out = document.getElementById("output")
+      const oldLog = console.log
+      const lines = []
+      console.log = (...args) => {
+        const line = args.map(a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a)).join(" ")
+        lines.push(line)
+        out.textContent = lines.join("\n")
+        out.scrollTop = out.scrollHeight
+      }
+      try {
+        const result = runTests()
+        lines.push("")
+        lines.push(result.failed === 0 ? "✅ 全部通过" : `❌ ${result.failed} 条失败`)
+        out.textContent = lines.join("\n")
+      } finally {
+        console.log = oldLog
+      }
+    }
+
+    window.runExtreme = async () => {
+      const m = await import("./tests/randomTests.js")
+      const out = document.getElementById("output")
+      const oldLog = console.log
+      const lines = []
+      console.log = (...args) => {
+        const line = args.map(a => String(a)).join(" ")
+        lines.push(line)
+        out.textContent = lines.join("\n")
+      }
+      try { m.runExtremeTests() } finally { console.log = oldLog }
+    }
+
+    window.runReverse = async () => {
+      const m = await import("./tests/randomTests.js")
+      const out = document.getElementById("output")
+      const oldLog = console.log
+      const lines = []
+      console.log = (...args) => {
+        const line = args.map(a => String(a)).join(" ")
+        lines.push(line)
+        out.textContent = lines.join("\n")
+      }
+      try { m.runReverseTests() } finally { console.log = oldLog }
+    }
+
+    window.runFallback = async () => {
+      const m = await import("./tests/randomTests.js")
+      const out = document.getElementById("output")
+      const oldLog = console.log
+      const lines = []
+      console.log = (...args) => {
+        const line = args.map(a => String(a)).join(" ")
+        lines.push(line)
+        out.textContent = lines.join("\n")
+      }
+      try { m.runFallbackTests() } finally { console.log = oldLog }
+    }
+
+    window.runLoop = async () => {
+      const m = await import("./tests/randomTests.js")
+      const out = document.getElementById("output")
+      const oldLog = console.log
+      const lines = []
+      console.log = (...args) => {
+        const line = args.map(a => String(a)).join(" ")
+        lines.push(line)
+        out.textContent = lines.join("\n")
+      }
+      try { m.runLoopTests() } finally { console.log = oldLog }
+    }
+  </script>
+</body>
+</html>

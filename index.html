@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>亲戚称呼计算器</title>
+  <link rel="stylesheet" href="./public/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>亲戚称呼计算器</h1>
+  </header>
+
+  <main class="layout">
+    <section class="panel input-panel">
+      <div class="quick-buttons" id="quickButtons"></div>
+
+      <div class="input-row">
+        <input id="relationInput" type="text" placeholder="点击上方按钮组成关系链" autocomplete="off" />
+      </div>
+
+      <div class="options-row">
+        <div class="opt-group">
+          <label for="selfGender">我的性别</label>
+          <select id="selfGender">
+            <option value="unknown">未知</option>
+            <option value="male">男</option>
+            <option value="female">女</option>
+          </select>
+        </div>
+
+        <div class="opt-group">
+          <label for="relativeAge">我相对 TA 年龄</label>
+          <select id="relativeAge">
+            <option value="unknown">未知</option>
+            <option value="older">比 TA 大</option>
+            <option value="younger">比 TA 小</option>
+          </select>
+        </div>
+
+        <div class="opt-group">
+          <label for="region">地区模式</label>
+          <select id="region">
+            <option value="general">通用</option>
+            <option value="north">北方</option>
+            <option value="south">南方</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="calcBtn" class="btn btn-primary">计算称呼</button>
+        <button id="reverseBtn" class="btn btn-accent">反向称呼</button>
+        <button id="undoBtn" class="btn btn-ghost">撤销一步</button>
+        <button id="clearBtn" class="btn btn-ghost">清空</button>
+      </div>
+    </section>
+
+    <section class="panel result-panel">
+      <div class="result-block">
+        <h3>关系链</h3>
+        <p id="chainDisplay" class="result-text muted">尚未输入</p>
+      </div>
+
+      <div class="result-block">
+        <h3>标准化关系 code</h3>
+        <p id="codesDisplay" class="result-text code-display muted"></p>
+      </div>
+
+      <div class="result-block">
+        <h3>我称呼 TA</h3>
+        <div id="forwardResult" class="tags muted">等待计算</div>
+      </div>
+
+      <div class="result-block">
+        <h3>TA 称呼我</h3>
+        <div id="reverseResult" class="tags muted">等待计算</div>
+      </div>
+
+      <div id="warnings" class="warnings hidden"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./public/app.js"></script>
+  <script type="module" src="./tests/tests.js"></script>
+  <script type="module" src="./tests/randomTests.js"></script>
+</body>
+</html>
