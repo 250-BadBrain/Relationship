@@ -4,6 +4,7 @@ import { normalizeCodes } from "./normalize.js"
 import { resolveRelationship } from "./resolver.js"
 import { reverseRelationship } from "./reverse.js"
 import { recordQuery, recordError } from "./stats.js"
+import { CODE_INFO } from "./data.js"
 
 export function calculateRelationship(tokens, options = {}) {
   const start = performance.now()
@@ -63,11 +64,27 @@ export { reverseRelationship } from "./reverse.js"
 function collectWarnings(tokens, rawCodes, normalizedCodes, options) {
   const w = []
   if (tokens.length > 12) w.push("关系较远，结果可能不准确")
-  const selfGender = options.selfGender || "unknown"
-  if (selfGender === "male" && rawCodes.includes("h")) w.push("您为男性，但关系链中包含「丈夫」，存在性别语义冲突，结果仅供参考")
-  if (selfGender === "female" && rawCodes.includes("w")) w.push("您为女性，但关系链中包含「妻子」，存在性别语义冲突，结果仅供参考")
-  const rawJoined = rawCodes.join("-")
-  if (rawJoined.includes("h-h")) w.push("关系链中存在「丈夫的丈夫」，存在性别语义冲突，结果仅供参考")
-  if (rawJoined.includes("w-w")) w.push("关系链中存在「妻子的妻子」，存在性别语义冲突，结果仅供参考")
+  collectGenderWarnings(rawCodes, options.selfGender || "unknown").forEach(msg => w.push(msg))
   return w
+}
+
+function collectGenderWarnings(codes, selfGender) {
+  const warnings = []
+  const genders = [selfGender || "unknown"]
+
+  for (let i = 0; i < codes.length; i++) {
+    const code = codes[i]
+    const subjectGender = genders[i] || "unknown"
+
+    if (code === "h" && subjectGender === "male") {
+      warnings.push("关系链中存在「男性的丈夫」，存在性别语义冲突，结果仅供参考")
+    }
+    if (code === "w" && subjectGender === "female") {
+      warnings.push("关系链中存在「女性的妻子」，存在性别语义冲突，结果仅供参考")
+    }
+
+    genders[i + 1] = CODE_INFO[code]?.gender || "unknown"
+  }
+
+  return [...new Set(warnings)]
 }

@@ -19,6 +19,10 @@ const TESTS = [
   { input: ["姐姐", "儿子"],              expect: ["外甥"], desc: "姐姐的儿子 => 外甥" },
   { input: ["丈夫", "妻子"],              expect: ["我"], desc: "丈夫的妻子 => 我" },
   { input: ["妻子", "丈夫"],              expect: ["我"], desc: "妻子的丈夫 => 我" },
+  { input: ["妈妈", "丈夫"],              expect: ["爸爸"], opts: {selfGender:"male"}, check: (r) => r.forward.titles.includes("爸爸") && !r.warnings.some(w => w.includes("性别语义冲突")), desc: "妈妈的丈夫(男用户) => 爸爸且不误报性别冲突" },
+  { input: ["爸爸", "妻子"],              expect: ["妈妈"], opts: {selfGender:"female"}, check: (r) => r.forward.titles.includes("妈妈") && !r.warnings.some(w => w.includes("性别语义冲突")), desc: "爸爸的妻子(女用户) => 妈妈且不误报性别冲突" },
+  { input: ["丈夫", "丈夫"],              expectMatch: true, check: (r) => r.warnings.some(w => w.includes("男性的丈夫")), desc: "丈夫的丈夫 => 提示性别语义冲突" },
+  { input: ["妻子", "妻子"],              expectMatch: true, check: (r) => r.warnings.some(w => w.includes("女性的妻子")), desc: "妻子的妻子 => 提示性别语义冲突" },
   { input: ["爸爸", "爸爸"],              expect: ["爷爷"], desc: "爸爸的爸爸 => 爷爷" },
   { input: ["爸爸", "妈妈"],              expect: ["奶奶"], desc: "爸爸的妈妈 => 奶奶" },
   { input: ["妈妈", "爸爸"],              expect: ["外公", "姥爷"], desc: "妈妈的爸爸 => 外公/姥爷" },
@@ -79,14 +83,22 @@ const TESTS = [
   { input: ["爸爸", "爸爸", "哥哥"],      expect: ["伯祖父", "伯公"], desc: "爷爷的哥哥 => 伯祖父/伯公" },
   { input: ["爸爸", "妈妈", "哥哥"],      expect: ["舅爷", "舅公"], desc: "奶奶的哥哥 => 舅爷/舅公" },
   { input: ["妈妈", "妈妈", "哥哥"],      expect: ["舅外公"], desc: "外婆的哥哥 => 舅外公" },
+  { input: ["爸爸", "爸爸", "儿子"],      expect: ["爸爸", "伯父", "叔叔"], desc: "爷爷的儿子 => 爸爸/伯父/叔叔" },
+  { input: ["爸爸", "妈妈", "女儿"],      expect: ["姑妈", "姑姑"], desc: "奶奶的女儿 => 姑妈/姑姑" },
+  { input: ["妈妈", "爸爸", "儿子"],      expect: ["舅舅"], desc: "外公的儿子 => 舅舅" },
+  { input: ["妈妈", "妈妈", "女儿"],      expect: ["妈妈", "姨妈", "阿姨"], desc: "外婆的女儿 => 妈妈/姨妈/阿姨" },
   { input: ["哥哥", "儿子", "儿子"],      expect: ["侄孙"], desc: "侄子的儿子 => 侄孙" },
   { input: ["姐姐", "女儿", "女儿"],      expect: ["外甥外孙女"], desc: "外甥女的女儿 => 外甥外孙女" },
   { input: ["妻子", "姐姐", "丈夫"],      expect: ["连襟"], desc: "妻子的姐姐的丈夫 => 连襟" },
   { input: ["丈夫", "哥哥", "妻子"],      expect: ["妯娌", "嫂子"], opts: {selfGender:"female"}, desc: "丈夫的哥哥的妻子 => 妯娌/嫂子" },
+  { input: ["妻子", "儿子"],              expect: ["儿子", "继子"], opts: {selfGender:"male"}, desc: "妻子的儿子 => 儿子/继子" },
+  { input: ["丈夫", "女儿"],              expect: ["女儿", "继女"], opts: {selfGender:"female"}, desc: "丈夫的女儿 => 女儿/继女" },
 
   // === 父/母的兄弟姐妹的孩子（堂表） ===
   { input: ["爸爸", "哥哥", "儿子"],      expect: ["堂兄", "堂弟"], opts: {relativeAge:"unknown"}, desc: "爸爸的哥哥的儿子 => 堂兄/堂弟" },
   { input: ["妈妈", "哥哥", "女儿"],      expect: ["表姐", "表妹"], opts: {relativeAge:"unknown"}, desc: "妈妈的哥哥的女儿 => 表姐/表妹" },
+  { input: ["妈妈", "姐姐", "儿子"],      expect: ["表兄", "表弟"], opts: {relativeAge:"unknown"}, desc: "妈妈的姐姐的儿子 => 表兄/表弟" },
+  { input: ["妈妈", "妹妹", "女儿"],      expect: ["表姐", "表妹"], opts: {relativeAge:"unknown"}, desc: "妈妈的妹妹的女儿 => 表姐/表妹" },
   { input: ["爸爸", "姐姐", "女儿"],      expect: ["表姐", "表妹"], desc: "爸爸的姐姐的女儿 => 表姐/表妹" },
 
   // === 描述性 fallback ===

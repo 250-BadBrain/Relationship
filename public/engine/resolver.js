@@ -14,6 +14,8 @@ function classifyChain(codes) {
   if (codes.length >= 2 && isAll(codes, SIBLING_CODES)) return "sibling"
   if (codes.length === 2 && PARENT_CODES.has(codes[0]) && CHILD_CODES.has(codes[1])) return "parent_child"
   if (codes.length === 2 && CHILD_CODES.has(codes[0]) && PARENT_CODES.has(codes[1])) return "child_parent"
+  if (codes.length === 2 && (codes[0] === "h" || codes[0] === "w") && CHILD_CODES.has(codes[1])) return "spouse_child"
+  if (codes.length === 3 && PARENT_CODES.has(codes[0]) && PARENT_CODES.has(codes[1]) && CHILD_CODES.has(codes[2])) return "grandparent_child"
   return "dictionary"
 }
 
@@ -173,24 +175,62 @@ function resolveParentChild(codes, options) {
 /* ==================== 子女-父母 ==================== */
 
 function resolveChildParent(codes, options) {
-  const child = codes[0], parent = codes[1]
+  const parent = codes[1]
   const selfGender = options.selfGender || "unknown"
-  const isSon = child === "s"
 
   const build = (meTitle, otherTitle) => {
     if (selfGender !== "unknown") {
-      const title = (selfGender === "male") === (isSon ? parent === "f" : parent === "f") ? meTitle : otherTitle
+      const parentGender = parent === "f" ? "male" : "female"
+      const title = selfGender === parentGender ? meTitle : otherTitle
       return { matched: true, titles: [title], confidence: "exact", notes: [], _debug: { resolverPath: "child-parent-resolver", matchSource: "child-parent-resolver" } }
     }
     return { matched: true, titles: [meTitle, otherTitle], confidence: "ambiguous", notes: ["性别未知，无法确定是你本人还是" + otherTitle], _debug: { resolverPath: "child-parent-resolver", matchSource: "child-parent-resolver" } }
   }
 
-  if (isSon) {
-    if (parent === "f") return build("我", "丈夫")
-    return build("我", "妻子")
-  } else {
-    if (parent === "f") return build("我", "丈夫")
-    return build("我", "妻子")
+  if (parent === "f") return build("我", "丈夫")
+  return build("我", "妻子")
+}
+
+/* ==================== 配偶子女 ==================== */
+
+function resolveSpouseChild(codes) {
+  const isSon = codes[1] === "s"
+  const title = isSon ? "儿子" : "女儿"
+  const stepTitle = isSon ? "继子" : "继女"
+
+  return {
+    matched: true,
+    titles: [title, stepTitle],
+    confidence: "ambiguous",
+    notes: ["可能是共同子女，也可能是配偶与前任的子女，需根据具体家庭关系判断"],
+    _debug: { resolverPath: "spouse-child-resolver", matchSource: "spouse-child-resolver" }
+  }
+}
+
+/* ==================== 祖父母子女 ==================== */
+
+function resolveGrandparentChild(codes) {
+  const side = codes[0]
+  const child = codes[2]
+
+  if (side === "f") {
+    const titles = child === "s" ? ["爸爸", "伯父", "叔叔"] : ["姑妈", "姑姑"]
+    return {
+      matched: true,
+      titles,
+      confidence: "ambiguous",
+      notes: child === "s" ? ["可能是你爸爸，也可能是伯父或叔叔，需根据具体身份判断"] : [],
+      _debug: { resolverPath: "grandparent-child-resolver", matchSource: "grandparent-child-resolver" }
+    }
+  }
+
+  const titles = child === "s" ? ["舅舅"] : ["妈妈", "姨妈", "阿姨"]
+  return {
+    matched: true,
+    titles,
+    confidence: child === "d" ? "ambiguous" : "exact",
+    notes: child === "d" ? ["可能是你妈妈，也可能是姨妈，需根据具体身份判断"] : [],
+    _debug: { resolverPath: "grandparent-child-resolver", matchSource: "grandparent-child-resolver" }
   }
 }
 
@@ -285,6 +325,12 @@ export function resolveRelationship(codes, options = {}) {
       break
     case "child_parent":
       result = resolveChildParent(codes, options)
+      break
+    case "spouse_child":
+      result = resolveSpouseChild(codes, options)
+      break
+    case "grandparent_child":
+      result = resolveGrandparentChild(codes, options)
       break
   }
 

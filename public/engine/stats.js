@@ -1,3 +1,5 @@
+import { DICTIONARY } from "./data.js"
+
 let stats = {
   totalQueries: 0,
   exactMatches: 0,
@@ -36,7 +38,15 @@ export function recordQuery(result, timeMs) {
   if (result._debug) {
     const src = result._debug.matchSource
     if (src === "dictionary-exact" || src === "dictionary") stats.exactMatches++
-    else if (["dynamic-ancestor", "dynamic-descendant", "sibling-resolver", "parent-child-resolver", "child-parent-resolver"].includes(src)) stats.dynamicMatches++
+    else if ([
+      "dynamic-ancestor",
+      "dynamic-descendant",
+      "sibling-resolver",
+      "parent-child-resolver",
+      "child-parent-resolver",
+      "spouse-child-resolver",
+      "grandparent-child-resolver"
+    ].includes(src)) stats.dynamicMatches++
     else if (src === "descriptive-fallback") stats.descriptiveMatches++
     else if (src === "raw-fallback") stats.fallbackMatches++
   }
@@ -75,7 +85,7 @@ export function generateCoverageReport() {
   const total = s.totalQueries || 1
   const lines = [
     "================== Relationship Coverage Report ==================",
-    `总词典条目数        ~200+`,
+    `总词典条目数        ${Object.keys(DICTIONARY).length}`,
     `精确匹配条目数      ${s.exactMatches}`,
     `动态生成条目数      ${s.dynamicMatches}`,
     `描述性匹配条目数    ${s.descriptiveMatches}`,

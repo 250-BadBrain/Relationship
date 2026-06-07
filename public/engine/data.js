@@ -140,6 +140,10 @@ const COUSIN_MAP = {
   "m-lb-s": { titles: [T("表兄", { ageCondition: "younger" }), T("表弟", { ageCondition: "older" })], confidence: "ambiguous", notes: ["需要根据对方年龄判断"] },
   "m-ob-d": { titles: [T("表姐", { ageCondition: "younger" }), T("表妹", { ageCondition: "older" })], confidence: "ambiguous", notes: ["需要根据对方年龄判断"] },
   "m-lb-d": { titles: [T("表姐", { ageCondition: "younger" }), T("表妹", { ageCondition: "older" })], confidence: "ambiguous", notes: ["需要根据对方年龄判断"] },
+  "m-os-s": { titles: [T("表兄", { ageCondition: "younger" }), T("表弟", { ageCondition: "older" })], confidence: "ambiguous", notes: ["需要根据对方年龄判断"] },
+  "m-ls-s": { titles: [T("表兄", { ageCondition: "younger" }), T("表弟", { ageCondition: "older" })], confidence: "ambiguous", notes: ["需要根据对方年龄判断"] },
+  "m-os-d": { titles: [T("表姐", { ageCondition: "younger" }), T("表妹", { ageCondition: "older" })], confidence: "ambiguous", notes: ["需要根据对方年龄判断"] },
+  "m-ls-d": { titles: [T("表姐", { ageCondition: "younger" }), T("表妹", { ageCondition: "older" })], confidence: "ambiguous", notes: ["需要根据对方年龄判断"] },
 }
 
 /* ==================== 祖辈旁系 ==================== */
@@ -196,6 +200,14 @@ const COUSIN_CHILD_MAP = {
   "m-lb-s-d": { titles: [T("表侄女")], confidence: "exact", notes: [] },
   "m-lb-d-s": { titles: [T("表外甥")], confidence: "exact", notes: [] },
   "m-lb-d-d": { titles: [T("表外甥女")], confidence: "exact", notes: [] },
+  "m-os-s-s": { titles: [T("表侄")], confidence: "exact", notes: [] },
+  "m-os-s-d": { titles: [T("表侄女")], confidence: "exact", notes: [] },
+  "m-os-d-s": { titles: [T("表外甥")], confidence: "exact", notes: [] },
+  "m-os-d-d": { titles: [T("表外甥女")], confidence: "exact", notes: [] },
+  "m-ls-s-s": { titles: [T("表侄")], confidence: "exact", notes: [] },
+  "m-ls-s-d": { titles: [T("表侄女")], confidence: "exact", notes: [] },
+  "m-ls-d-s": { titles: [T("表外甥")], confidence: "exact", notes: [] },
+  "m-ls-d-d": { titles: [T("表外甥女")], confidence: "exact", notes: [] },
   "f-os-s-s": { titles: [T("表侄")], confidence: "exact", notes: [] },
   "f-os-s-d": { titles: [T("表侄女")], confidence: "exact", notes: [] },
   "f-os-d-s": { titles: [T("表外甥")], confidence: "exact", notes: [] },

@@ -51,9 +51,6 @@ function renderQuickButtons() {
     btn.textContent = text
     btn.dataset.relation = text
     btn.addEventListener("click", () => {
-      const gender = els.selfGender.value
-      if (text === "丈夫" && gender === "male") return
-      if (text === "妻子" && gender === "female") return
       state.tokens.push(text)
       syncInput()
     })
@@ -63,10 +60,8 @@ function renderQuickButtons() {
 }
 
 function refreshGenderSensitiveButtons() {
-  const gender = els.selfGender.value
   els.quickBtns.querySelectorAll(".quick-btn").forEach(btn => {
-    const rel = btn.dataset.relation
-    btn.disabled = (rel === "丈夫" && gender === "male") || (rel === "妻子" && gender === "female")
+    btn.disabled = false
   })
 }
 
@@ -85,25 +80,23 @@ function getOptions() {
 function bindEvents() {
   els.selfGender.addEventListener("change", () => {
     refreshGenderSensitiveButtons()
-    validateGenderConflict()
   })
 
   els.relationInput.addEventListener("input", () => {
-    const text = els.relationInput.value.trim()
-    if (!text) {
-      state.tokens = []
-      return
-    }
-    const raw = text.split("的").filter(Boolean)
-    const valid = raw.every(t => BASIC_CODE_MAP[t] !== undefined)
-    if (valid) {
-      state.tokens = raw
+    const result = readTokensFromInput()
+    if (result.valid) {
+      state.tokens = result.tokens
     }
   })
 
   els.relationInput.addEventListener("blur", () => {
-    validateInput()
-    syncInput()
+    const result = readTokensFromInput()
+    if (result.valid) {
+      state.tokens = result.tokens
+      syncInput()
+    } else {
+      showError(`无法识别关系词：${result.invalid.join("、")}`)
+    }
   })
 
   els.calcBtn.addEventListener("click", compute)
@@ -112,40 +105,25 @@ function bindEvents() {
   els.clearBtn.addEventListener("click", clearAll)
 }
 
-function validateInput() {
+function readTokensFromInput() {
   const text = els.relationInput.value.trim()
-  if (!text) return true
+  if (!text) return { valid: true, tokens: [], invalid: [] }
   const raw = text.split("的").filter(Boolean)
   const invalid = raw.filter(t => BASIC_CODE_MAP[t] === undefined)
-  if (invalid.length) {
-    return false
-  }
-  return true
-}
-
-function validateGenderConflict() {
-  const gender = els.selfGender.value
-  const hasHusband = state.tokens.includes("丈夫")
-  const hasWife = state.tokens.includes("妻子")
-  if (gender === "male" && hasHusband) {
-    return "您为男性，不能选择「丈夫」"
-  }
-  if (gender === "female" && hasWife) {
-    return "您为女性，不能选择「妻子」"
-  }
-  return null
+  return { valid: invalid.length === 0, tokens: raw, invalid }
 }
 
 function compute() {
-  const tokens = state.tokens
-  if (!tokens.length) {
-    showError("请先选择关系")
+  const input = readTokensFromInput()
+  if (!input.valid) {
+    showError(`无法识别关系词：${input.invalid.join("、")}`)
     return
   }
 
-  const genderConflict = validateGenderConflict()
-  if (genderConflict) {
-    showError(genderConflict)
+  state.tokens = input.tokens
+  const tokens = state.tokens
+  if (!tokens.length) {
+    showError("请先选择关系")
     return
   }
 
